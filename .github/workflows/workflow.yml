@@ -22,7 +22,7 @@ jobs:
 
 
 
-        runs-on: ${{ matrix.os }}
+        runs-on: ubuntu-latest
         
         steps:
             - name: checkout
@@ -42,6 +42,7 @@ jobs:
 
 
             - name: upload artifacts | test results
+              if: always()
               uses: actions/upload-artifact@v7
               with:
                 name: test-results
@@ -67,7 +68,7 @@ jobs:
               run: npm run coverage
 
             - name: upload artifacts | test results
-              if: failure() && (steps.node-coverage.outcome=='success' || steps.node-coverage.outcome=='failure')
+              if: always()
               uses: actions/upload-artifact@v7
               with:
                 name: coverage-results
