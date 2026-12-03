@@ -1,0 +1,69 @@
+name: Solar System Workflow
+
+
+on: 
+    workflow_dispatch:
+    push:
+        branches:
+            - main
+            - 'feature/*'
+
+jobs:
+    unit-testing:
+        name: unit-testing
+        strategy:
+            matrix:
+                os: [ubuntu-latest]
+                node_versions: [18,20,24]
+                exclude:
+                    os: macos-latest
+                    node_version: 18
+        runs-on: ${{ matrix.os }}
+        steps:
+            - name: checkout
+              uses: actions/checkout@v7.0.1
+
+            - name: setup node
+              uses: actions/setup-node@v7
+              with:
+                node-version: ${{ matrix.node_version }}
+
+            - name: install npm
+              run: npm install
+
+            - name: run unit testing
+              if: always()
+              run: npm test
+
+
+            - name: upload artifacts | test results
+              uses: actions/upload-artifact@v7
+              with:
+                name: test-results
+                path: test-results.xml
+                
+    # code-coverage:
+    #     needs: unit-testing
+    #     name: coverage
+    #     runs-on: ubuntu-latest
+    #     steps:
+    #         - name: checkout
+    #           uses: actions/checkout@v7.0.1
+
+    #         - name: setup node
+    #           uses: actions/setup-node@v7
+    #           with:
+    #             node-version: 24
+
+    #         - name: install npm
+    #           run: npm install
+
+    #         - name: run coverage
+    #           if: always()
+    #           run: npm run coverage
+
+    #         - name: upload artifacts | test results
+    #           uses: actions/upload-artifact@v7
+    #           with:
+    #             name: coverage-results
+    #             path: coverage
