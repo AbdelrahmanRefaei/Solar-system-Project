@@ -17,8 +17,13 @@ jobs:
                 node_versions: [18,20,24]
                 exclude:
                     - os: macos-latest
-                      node_versions: 18
+                      node_versions: 20
+
+
+
+
         runs-on: ${{ matrix.os }}
+        
         steps:
             - name: checkout
               uses: actions/checkout@v7.0.1
@@ -59,10 +64,10 @@ jobs:
               run: npm install
 
             - name: run coverage
-              if: always()
               run: npm run coverage
 
             - name: upload artifacts | test results
+              if: failure() && (steps.node-coverage.outcome=='success' || steps.node-coverage.outcome=='failure')
               uses: actions/upload-artifact@v7
               with:
                 name: coverage-results
