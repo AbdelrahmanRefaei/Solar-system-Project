@@ -17,7 +17,7 @@ jobs:
                 node_versions: [18,20,24]
                 exclude:
                     - os: macos-latest
-                      node_version: 18
+                      node_versions: 18
         runs-on: ${{ matrix.os }}
         steps:
             - name: checkout
