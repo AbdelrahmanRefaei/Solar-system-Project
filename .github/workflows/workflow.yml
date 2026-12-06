@@ -50,6 +50,7 @@ jobs:
                 
     code-coverage:
         needs: unit-testing
+        if: always()
         name: coverage
         runs-on: ubuntu-latest
         steps:
@@ -68,7 +69,6 @@ jobs:
               run: npm run coverage
 
             - name: upload artifacts | test results
-              if: always()
               uses: actions/upload-artifact@v7
               with:
                 name: coverage-results
