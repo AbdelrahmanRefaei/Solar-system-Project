@@ -13,7 +13,7 @@ jobs:
         name: unit-testing
         strategy:
             matrix:
-                os: [ubuntu-latest]
+                os: [ubuntu-latest, macos-latest]
                 node_versions: [18,20,24]
                 exclude:
                     - os: macos-latest
@@ -31,7 +31,7 @@ jobs:
             - name: setup node
               uses: actions/setup-node@v7
               with:
-                node-version: ${{ matrix.node_version }}
+                node-version: ${{ matrix.node_versions }}
 
             - name: install npm
               run: npm install
