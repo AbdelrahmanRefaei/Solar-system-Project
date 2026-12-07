@@ -1,76 +1,35 @@
 name: Solar System Workflow
 
-
-on: 
-    workflow_dispatch:
-    push:
-        branches:
-            - main
-            - 'feature/*'
+on:
+  pull_request:
+  workflow_disbatch:
+  push:
+    branches:
+      - 'feature/*'
+      - main
 
 jobs:
-    unit-testing:
-        name: unit-testing
-        strategy:
-            matrix:
-                os: [ubuntu-latest, macos-latest]
-                node_versions: [18,20,24]
-                exclude:
-                    - os: macos-latest
-                      node_versions: 20
+  unit-testing:
+    name: Unit-testing
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        node_version: [18,20,24]
 
+  runs-on: ${{ matrix.os }}
+  steps:
+    - name: Checkout
+      uses: actions/checkout@v7.0.1
 
+    - name: Install Node
+      uses: actions/setup-node@v7.2.0
+      with:
+        node-version: ${{ matrix.node_version }}
 
+    - name: NPM install
+      run: npm install
 
-        runs-on: ubuntu-latest
-        
-        steps:
-            - name: checkout
-              uses: actions/checkout@v7.0.1
+    - name: NPM Test
+      run: npm test
 
-            - name: setup node
-              uses: actions/setup-node@v7
-              with:
-                node-version: ${{ matrix.node_versions }}
-
-            - name: install npm
-              run: npm install
-
-            - name: run unit testing
-              continue-on-error: true
-              run: npm test
-
-
-            - name: upload artifacts | test results
-              if: always()
-              uses: actions/upload-artifact@v7
-              with:
-                name: test-results
-                path: test-results.xml
-                
-    code-coverage:
-        needs: unit-testing
-        if: always()
-        name: coverage
-        runs-on: ubuntu-latest
-        steps:
-            - name: checkout
-              uses: actions/checkout@v7.0.1
-
-            - name: setup node
-              uses: actions/setup-node@v7
-              with:
-                node-version: 24
-
-            - name: install npm
-              run: npm install
-
-            - name: run coverage
-              run: npm run coverage
-
-            - name: upload artifacts | test results
-              if: always()
-              uses: actions/upload-artifact@v7
-              with:
-                name: coverage-results
-                path: coverage
+    
