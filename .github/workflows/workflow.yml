@@ -77,7 +77,7 @@ jobs:
           name: coverage results
           path: coverage
   docker:
-      - name: Continerization
+        name: Continerization
         needs: Coverage-test
         runs-on: ubuntu-latest
         steps:
