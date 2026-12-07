@@ -35,7 +35,7 @@ jobs:
         run: npm test
       
       - name: Upload artifact
-        uses: actions/upload-artifact@v7.0.2
+        uses: actions/upload-artifact@v7
         with:
           name: test-result-${{ matrix.os }}-node-${{ matrix.node_version }}
           path: test-result/
