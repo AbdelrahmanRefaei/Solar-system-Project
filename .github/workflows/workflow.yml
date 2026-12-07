@@ -2,7 +2,7 @@ name: Solar System Workflow
 
 on:
   pull_request:
-  workflow_disbatch:
+  workflow_dispatch:
   push:
     branches:
       - 'feature/*'
