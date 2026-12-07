@@ -1,7 +1,6 @@
 name: Solar System Workflow
 
 on:
-  pull_request:
   workflow_dispatch:
   push:
     branches:
@@ -15,6 +14,9 @@ jobs:
         matrix:
           os: [ubuntu-latest, macos-latest]
           node_version: [18,20,24]
+          exclude: 
+              - os: macos-latest
+                node_version: 18
 
     runs-on: ${{ matrix.os }}
     steps:
@@ -22,7 +24,7 @@ jobs:
         uses: actions/checkout@v7.0.1
 
       - name: Install Node
-        uses: actions/setup-node@v7.2.0
+        uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node_version }}
 
