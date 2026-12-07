@@ -38,6 +38,6 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-artifact@v7
         with:
-          name: test-result-${{ matrix.os }}-node-${{ matrix.node_version }}
+          name: test-result
           path: test-result.xml
     
