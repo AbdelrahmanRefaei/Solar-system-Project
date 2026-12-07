@@ -45,6 +45,7 @@ jobs:
           name: test-result
           path: test-result.xml
   Coverage-test:
+    needs: unit-testing
     name: Coverage-test
     strategy:
         matrix:
