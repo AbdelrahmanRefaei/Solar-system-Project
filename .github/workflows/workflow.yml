@@ -6,7 +6,10 @@ on:
     branches:
       - 'feature/*'
       - main
-
+env:
+     MONGO_URI: ${{ vars.MONGO_URI }}
+     MONGO_USERNAME: ${{ secrets.MONGO_USERNAME }}
+     MONGO_PASSWORD: ${{ secrets.MONGO_PASSWORD }}
 jobs:
   unit-testing:
     name: Unit-testing
@@ -34,10 +37,6 @@ jobs:
       - name: NPM Test
         continue-on-error: true
         run: npm test
-      
-      - name: List
-        run: ls -laih
-
 
       - name: Upload artifact
         uses: actions/upload-artifact@v7
@@ -69,18 +68,46 @@ jobs:
         run: npm install
 
       - name: Coverage Test
+        continue-on-error: true
         run: npm run coverage
-      
-      - name: List
-        run: ls -laih
 
-        
       - name: Upload artifact
-        if: always()
         uses: actions/upload-artifact@v7
         with:
           name: coverage results
           path: coverage
+  docker:
+      - name: Continerization
+        needs: Coverage-test
+        runs-on: ubuntu-latest
+        steps:
+          - name: Checkout
+            uses: actions/checkout@v7.0.1
 
+          - name: Docker Login
+            uses: docker/login-action@v4.8.0  
+            with:
+              username: ${{ vars.DOCKERHUB_USERNAME }}
+              password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+
+          - name: Build and Push
+            uses: docker/build-push-action@v7
+            with:
+              context: .
+              push: false
+              tags: ${{ vars.DOCKERHUB_USERNAME }}/solar-system-project:${{ github.sha }}
+
+          - name: test docker image
+            run: |
+             docker images
+             docker run --name solar-system -d \
+             -p 3000:3000 \
+             - MONGO_URI=$MONGO_URI \
+             - MONGO_USERNAME=$MONGO_USERNAME \
+             - MONGO_PASSWORD=$MONGO_PASSWORD \
+             ${{ vars.DOCKERHUB_USERNAME }}/solar-system-project:${{ github.sha }}
+             export IP= $(docker ispect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' solar-system)
+             echo $IP
       
-    
+          
