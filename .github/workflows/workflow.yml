@@ -35,6 +35,9 @@ jobs:
         continue-on-error: true
         run: npm test
       
+      - name: List
+        run: ls -laih
+        
       - name: Upload artifact
         uses: actions/upload-artifact@v7
         with:
