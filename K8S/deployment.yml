@@ -1,0 +1,19 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: microservice
+specs:
+  replicas: 3
+  selector:
+    matchLables:
+      app: microservice
+    template:
+      metadata:
+        labels:
+          app: microservice
+      specs:
+        containers:
+          - name: microservice
+            image: abdelrahmanrefaei/solar-system-project
+            ports:
+            - containerPort: 3000
