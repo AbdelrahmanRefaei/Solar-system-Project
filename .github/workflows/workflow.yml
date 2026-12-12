@@ -176,9 +176,10 @@ jobs:
           aws_access_key_id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws_secret_access_key: ${{ secrets.AWS_SECRET_KEY }}
           region: ${{ vars.AWS_REGION }}
-          cluster: ${{ vars.cluster_name }}
         with:
-         args: --cluster ${{ secrets.cluster_name }}
+        cluster: ${{ secrets.cluster_name }}
+        region: ${{ vars.AWS_REGION }}
+        args: ""
       
       - name: Deploy k8s manifests
         run: |
