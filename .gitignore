@@ -1,0 +1,10 @@
+*.lock.hcl
+.terraform/
+*.tfvars
+*.tfstate
+*.tfstate.*
+*.tfvars.json
+crash.log
+crash.*.log
+.terraform/
+import-files/
