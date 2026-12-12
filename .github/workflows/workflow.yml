@@ -178,7 +178,6 @@ jobs:
           AWS_DEFAULT_REGION: ${{ vars.AWS_REGION }}
           AWS_REGION: ${{ vars.AWS_REGION }}
         with:
-          entryPoint: kubectl
           args: "rollout restart deployment/microservice"
       
       - name: Deploy k8s manifests
