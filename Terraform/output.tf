@@ -18,3 +18,10 @@ output "eks_cluster_endpoint" {
 output "eks_cluster_security_group_id" {
   value = module.EKS.cluster_security_group_id
 }
+output "eks_role_arn" {
+  value = aws_iam_role.eks.arn
+}
+
+output "node_role_arn" {
+  value = aws_iam_role.node.arn
+}
