@@ -1,47 +1,41 @@
-variable "region" {
-  type    = string
-  default = "us-east-1"
+# IAM Variables
+
+variable "node_role_policy" {
+  type        = any
+  description = "Assume Role Policy for Node"
 }
+
+variable "eks_role_policy" {
+  type        = any
+  description = "Assume Role Policy for EKS"
+}
+
+variable "tags" {
+  type        = map(string)
+  description = "Tags for resources"
+}
+
+# General Variables
 
 variable "name_prefix" {
-  type    = string
-  default = "golf"
+  type        = string
+  description = "Resource name prefix"
+  default     = "golf"
 }
 
-variable "vpc_cidr" {
-  type    = string
-  default = "10.0.0.0/16"
+# EKS Variables
+
+variable "cluster_name" {
+  type        = string
+  description = "EKS cluster name"
 }
 
-variable "availability_z" {
-  type    = list(string)
-  default = ["us-east-1a", "us-east-1b"]
+variable "auth_mode" {
+  type        = string
+  description = "EKS authentication mode"
 }
 
-variable "pub_subnet_cidr" {
-  type = list(string)
-}
-
-variable "priv_subnet_cidr" {
-  type = list(string)
-}
-
-variable "cidr_rt" {
-  type    = string
-  default = "0.0.0.0/0"
-}
-
-variable "nat_per_az" {
-  type    = bool
-  default = true
-}
-
-variable "instance_type" {
-  type    = string
-  default = "t3.micro"
-}
-
-variable "ports" {
-  type    = list(string)
-  default = ["443", "80", "3000"]
+variable "node_pools" {
+  type        = list(string)
+  description = "EKS node pools"
 }
