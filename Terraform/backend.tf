@@ -1,7 +1,7 @@
 terraform {
   backend "s3" {
     bucket = "terraform-ssp-s3"
-    key    = "Terraform/terraform.tfstate"
+    key    = "terraform.tfstate.json"
     region = "us-east-1"
   }
 }
