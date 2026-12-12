@@ -173,13 +173,13 @@ jobs:
       - name: Trigger app deployment
         uses: statsig-io/kubectl-via-eksctl@main
         env:
-          aws_access_key_id: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          aws_secret_access_key: ${{ secrets.AWS_SECRET_KEY }}
-          region: ${{ vars.AWS_REGION }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_KEY }}
+          AWS_DEFAULT_REGION: ${{ vars.AWS_REGION }}
+          AWS_REGION: ${{ vars.AWS_REGION }}
         with:
-          cluster: ${{ secrets.cluster_name }}
-          region: ${{ vars.AWS_REGION }}
-          args: ""
+          entryPoint: kubectl
+          args: "rollout restart deployment/microservice"
       
       - name: Deploy k8s manifests
         run: |
