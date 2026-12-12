@@ -169,24 +169,25 @@ jobs:
       - name: update kubeconfig
         run: |
           aws eks --region ${{ vars.AWS_REGION }} update-kubeconfig --name ${{ secrets.cluster_name }}
+      - name: Destroy
+        run: terraform destroy -auto-approve
+      # - name: Trigger app deployment
+      #   uses: statsig-io/kubectl-via-eksctl@main
+      #   env:
+      #     AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+      #     AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_KEY }}
+      #     AWS_DEFAULT_REGION: ${{ vars.AWS_REGION }}
+      #     AWS_REGION: ${{ vars.AWS_REGION }}
+      #   run: |
+      #     eksctl utils write-kubeconfig --region "${{ vars.AWS_REGION }}" --cluster "${{ secrets.CLUSTER_NAME }}"
+      #     kubectl rollout restart deployment/microservice
       
-      - name: Trigger app deployment
-        uses: statsig-io/kubectl-via-eksctl@main
-        env:
-          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_KEY }}
-          AWS_DEFAULT_REGION: ${{ vars.AWS_REGION }}
-          AWS_REGION: ${{ vars.AWS_REGION }}
-        run: |
-          eksctl utils write-kubeconfig --region "${{ vars.AWS_REGION }}" --cluster "${{ secrets.CLUSTER_NAME }}"
-          kubectl rollout restart deployment/microservice
-      
-      - name: Deploy k8s manifests
-        run: |
-         kubectl apply -f deployment.yml
-         sleep 7
-         kubectl apply -f svc.yml
-        working-directory: ./K8S
+      # - name: Deploy k8s manifests
+      #   run: |
+      #    kubectl apply -f deployment.yml
+      #    sleep 7
+      #    kubectl apply -f svc.yml
+      #   working-directory: ./K8S
         
-      - name: Describe Link
-        run: kubectl describe svc microsvc-Svc
+      # - name: Describe Link
+      #   run: kubectl describe svc microsvc-Svc
