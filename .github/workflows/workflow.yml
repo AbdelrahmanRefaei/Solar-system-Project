@@ -140,16 +140,16 @@ jobs:
       - name: Validation
         run: terraform validate
         working-directory: ./Terraform
+      
+      - name: Plan
+        run: terraform plan -var-file="values.tfvars"
+        working-directory: ./Terraform
+
+      - name: Apply
+        run: terraform apply -var-file="values.tfvars" -auto-approve
+        working-directory: ./Terraform
       - name: Destroy
         run: terraform destroy -auto-approve
-      # - name: Plan
-      #   run: terraform plan -var-file="values.tfvars"
-      #   working-directory: ./Terraform
-
-      # - name: Apply
-      #   run: terraform apply -var-file="values.tfvars" -auto-approve
-      #   working-directory: ./Terraform
-
   # deploy:
   #   name: K8s deployment
   #   needs: terraform
