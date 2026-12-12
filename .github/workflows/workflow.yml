@@ -144,7 +144,7 @@ jobs:
       - name: Apply
         run: terraform apply -var-file="values.tfvars" -auto-approve
         working-directory: ./Terraform
-        
+
   deploy:
     name: K8s deployment
     needs: terraform
@@ -156,7 +156,7 @@ jobs:
       - name: Configure AWS Credentials
         uses: aws-actions/configure-aws-credentials@v6.3.2
         with:
-          aws-acess-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-region: ${{ vars.AWS_REGION }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_KEY }}
 
