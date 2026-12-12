@@ -1,8 +1,8 @@
 module "iam" {
   source           = "./modules/IAM"
-  node-role-policy = var.node_role_policy
-  eks-role-policy  = var.eks_role_policy
-  name-prefix      = var.name_prefix
+  node_role_policy = var.node_role_policy
+  eks_role_policy  = var.eks_role_policy
+  name_prefix      = var.name_prefix
   tags = merge(
     var.tags, {
       Name = "${var.name_prefix}-iam"
