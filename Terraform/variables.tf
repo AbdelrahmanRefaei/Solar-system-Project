@@ -14,10 +14,7 @@ variable "tags" {
   type        = map(string)
   description = "Tags for Resources"
 }
-variable "cluster_role_arn" {
-  description = "IAM role ARN for EKS cluster"
-  type        = string
-}
+
 variable "cluster_name" {
   description = "Cluster Name"
   type        = string
