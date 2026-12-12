@@ -137,63 +137,65 @@ jobs:
         run: terraform init
         working-directory: ./Terraform
 
-      - name: Terraform State List
-        run: terraform state list
+
+      - name: Validation
+        run: terraform validate
+        working-directory: ./Terraform
+      
+      - name: Plan
+        run: terraform plan -var-file="values.tfvars"
         working-directory: ./Terraform
 
-      # - name: Validation
-      #   run: terraform validate
-      #   working-directory: ./Terraform
-      
-      # - name: Plan
-      #   run: terraform plan -var-file="values.tfvars"
-      #   working-directory: ./Terraform
-
-      # - name: Apply
-      #   run: terraform apply -var-file="values.tfvars" -auto-approve
-      #   working-directory: ./Terraform
-      - name: Destroy
-        run: terraform destroy -var-file="values.tfvars" -auto-approve
+      - name: Apply
+        run: terraform apply -var-file="values.tfvars" -auto-approve
         working-directory: ./Terraform
-  # deploy:
-  #   name: K8s deployment
-  #   needs: terraform
-  #   runs-on: ubuntu-latest
-  #   steps:
-  #     - name: Checkout
-  #       uses: actions/checkout@v7.0.1
+
+  deploy:
+    name: K8s deployment
+    needs: terraform
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
 
 
-  #     - name: Configure AWS Credentials
-  #       uses: aws-actions/configure-aws-credentials@v6.3.2
-  #       with:
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v6.3.2
+        with:
 
-  #         aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
-  #         aws-region: ${{ vars.AWS_REGION }}
-  #         aws-secret-access-key: ${{ secrets.AWS_SECRET_KEY }}
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-region: ${{ vars.AWS_REGION }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_KEY }}
 
-  #     - name: update kubeconfig
-  #       run: |
-  #         aws eks --region ${{ vars.AWS_REGION }} update-kubeconfig --name ${{ secrets.cluster_name }}
-  #     - name: Destroy
-  #       run: terraform destroy -auto-approve
-  #     # - name: Trigger app deployment
-      #   uses: statsig-io/kubectl-via-eksctl@main
-      #   env:
-      #     AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
-      #     AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_KEY }}
-      #     AWS_DEFAULT_REGION: ${{ vars.AWS_REGION }}
-      #     AWS_REGION: ${{ vars.AWS_REGION }}
-      #   run: |
-      #     eksctl utils write-kubeconfig --region "${{ vars.AWS_REGION }}" --cluster "${{ secrets.CLUSTER_NAME }}"
-      #     kubectl rollout restart deployment/microservice
-      
-      # - name: Deploy k8s manifests
-      #   run: |
-      #    kubectl apply -f deployment.yml
-      #    sleep 7
-      #    kubectl apply -f svc.yml
-      #   working-directory: ./K8S
-        
-      # - name: Describe Link
-      #   run: kubectl describe svc microsvc-Svc
+      - name: update kubeconfig
+        run: |
+          aws eks --region ${{ vars.AWS_REGION }} update-kubeconfig --name ${{ secrets.cluster_name }}
+
+      - name: Configure kubectl
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_KEY }}
+          AWS_DEFAULT_REGION: ${{ vars.AWS_REGION }}
+          AWS_REGION: ${{ vars.AWS_REGION }}
+        run: |
+          eksctl utils write-kubeconfig \
+            --region "${{ vars.AWS_REGION }}" \
+            --cluster "${{ secrets.CLUSTER_NAME }}"
+
+      - name: Trigger app deployment
+        run: |
+          kubectl rollout restart deployment/microservice
+
+      - name: Deploy k8s manifests
+        working-directory: ./K8S
+        run: |
+          kubectl apply -f deployment.yml
+          kubectl apply -f svc.yml
+
+      - name: Wait for deployment
+        run: |
+          kubectl rollout status deployment/microservice --timeout=180s
+
+      - name: Describe Service
+        run: |
+          kubectl describe svc microsvc-Svc
