@@ -139,6 +139,7 @@ jobs:
 
       - name: Terraform State List
         run: terraform state list
+        working-directory: ./Terraform
 
       # - name: Validation
       #   run: terraform validate
@@ -153,6 +154,7 @@ jobs:
       #   working-directory: ./Terraform
       - name: Destroy
         run: terraform destroy -auto-approve
+        working-directory: ./Terraform
   # deploy:
   #   name: K8s deployment
   #   needs: terraform
