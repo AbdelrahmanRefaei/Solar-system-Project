@@ -177,7 +177,7 @@ jobs:
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_KEY }}
           AWS_DEFAULT_REGION: ${{ vars.AWS_REGION }}
           AWS_REGION: ${{ vars.AWS_REGION }}
-        with: |
+        run: |
           eksctl utils write-kubeconfig --region "${{ vars.AWS_REGION }}" --cluster "${{ secrets.CLUSTER_NAME }}"
           kubectl rollout restart deployment/microservice
       
