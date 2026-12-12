@@ -11,100 +11,100 @@ env:
      MONGO_USERNAME: ${{ secrets.MONGO_USERNAME }}
      MONGO_PASSWORD: ${{ secrets.MONGO_PASSWORD }}
 jobs:
-  # unit-testing:
-  #   name: Unit-testing
+  unit-testing:
+    name: Unit-testing
 
-  #   runs-on: ubuntu-latest
-  #   steps:
-  #     - name: Checkout
-  #       uses: actions/checkout@v7.0.1
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
 
-  #     - name: Install Node
-  #       uses: actions/setup-node@v7
-  #       with:
-  #         node-version: 24
+      - name: Install Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
 
-  #     - name: NPM install
-  #       run: npm install
+      - name: NPM install
+        run: npm install
 
-  #     - name: NPM Test
-  #       continue-on-error: true
-  #       run: npm test
+      - name: NPM Test
+        continue-on-error: true
+        run: npm test
 
-  #     - name: Upload artifact
-  #       uses: actions/upload-artifact@v7
-  #       with:
-  #         name: test-result
-  #         path: test-result.xml
-  # Coverage-test:
-  #   needs: unit-testing
-  #   name: Coverage-test
+      - name: Upload artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-result
+          path: test-result.xml
+  Coverage-test:
+    needs: unit-testing
+    name: Coverage-test
 
-  #   runs-on: ubuntu-latest
-  #   steps:
-  #     - name: Checkout
-  #       uses: actions/checkout@v7.0.1
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
 
-  #     - name: Install Node
-  #       uses: actions/setup-node@v7
-  #       with:
-  #         node-version: 24
+      - name: Install Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
 
-  #     - name: NPM install
-  #       run: npm install
+      - name: NPM install
+        run: npm install
 
-  #     - name: Coverage Test
-  #       continue-on-error: true
-  #       run: npm run coverage
+      - name: Coverage Test
+        continue-on-error: true
+        run: npm run coverage
 
-  #     - name: Upload artifact
-  #       uses: actions/upload-artifact@v7
-  #       with:
-  #         name: coverage results
-  #         path: coverage
-  # docker:
-  #       name: Continerization
-  #       needs: Coverage-test
-  #       runs-on: ubuntu-latest
-  #       steps:
-  #         - name: Checkout
-  #           uses: actions/checkout@v7.0.1
+      - name: Upload artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage results
+          path: coverage
+  docker:
+        name: Continerization
+        needs: Coverage-test
+        runs-on: ubuntu-latest
+        steps:
+          - name: Checkout
+            uses: actions/checkout@v7.0.1
 
-  #         - name: Docker Login
-  #           uses: docker/login-action@v4.8.0  
-  #           with:
-  #             username: ${{ vars.DOCKERHUB_USERNAME }}
-  #             password: ${{ secrets.DOCKERHUB_TOKEN }}
+          - name: Docker Login
+            uses: docker/login-action@v4.8.0  
+            with:
+              username: ${{ vars.DOCKERHUB_USERNAME }}
+              password: ${{ secrets.DOCKERHUB_TOKEN }}
 
 
-  #         - name: Build and Push
-  #           uses: docker/build-push-action@v7
-  #           with:
-  #             context: .
-  #             push: false
-  #             tags: ${{ vars.DOCKERHUB_USERNAME }}/solar-system-project:${{ github.sha }}
+          - name: Build and Push
+            uses: docker/build-push-action@v7
+            with:
+              context: .
+              push: false
+              tags: ${{ vars.DOCKERHUB_USERNAME }}/solar-system-project:${{ github.sha }}
 
-  #         - name: test docker image
-  #           run: |
-  #            docker images
-  #            docker run --name solar-system -d \
-  #            -p 3000:3000 \
-  #            -e MONGO_URI=$MONGO_URI \
-  #            -e MONGO_USERNAME=$MONGO_USERNAME \
-  #            -e MONGO_PASSWORD=$MONGO_PASSWORD \
-  #            ${{ vars.DOCKERHUB_USERNAME }}/solar-system-project:${{ github.sha }}
-  #            export IP=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' solar-system)
-  #            echo $IP
+          - name: test docker image
+            run: |
+             docker images
+             docker run --name solar-system -d \
+             -p 3000:3000 \
+             -e MONGO_URI=$MONGO_URI \
+             -e MONGO_USERNAME=$MONGO_USERNAME \
+             -e MONGO_PASSWORD=$MONGO_PASSWORD \
+             ${{ vars.DOCKERHUB_USERNAME }}/solar-system-project:${{ github.sha }}
+             export IP=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' solar-system)
+             echo $IP
 
-  #         - name: Build and Push
-  #           uses: docker/build-push-action@v7
-  #           with:
-  #             context: .
-  #             push: true
-  #             tags: ${{ vars.DOCKERHUB_USERNAME }}/solar-system-project:${{ github.sha }}
+          - name: Build and Push
+            uses: docker/build-push-action@v7
+            with:
+              context: .
+              push: true
+              tags: ${{ vars.DOCKERHUB_USERNAME }}/solar-system-project:${{ github.sha }}
   terraform:
     name: Terraform Deployment
-    # needs: docker
+    needs: docker
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
