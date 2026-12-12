@@ -178,7 +178,7 @@ jobs:
           region: ${{ vars.AWS_REGION }}
           cluster: ${{ vars.cluster_name }}
         with:
-         args: rollout restart deployment/willanyoneeverreadthis
+         args: --cluster ${{ secrets.cluster_name }}
       
       - name: Deploy k8s manifests
         run: |
