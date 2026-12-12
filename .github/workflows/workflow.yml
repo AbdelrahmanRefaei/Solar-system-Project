@@ -168,7 +168,7 @@ jobs:
 
       - name: update kubeconfig
         run: |
-          aws eks --region ${{ vars.AWS_REGION }} update-kube-config --name ${{ secrets.cluster_name }}
+          aws eks --region ${{ vars.AWS_REGION }} update-kubeconfig --name ${{ secrets.cluster_name }}
       
       - name: Trigger app deployment
         uses: statsig-io/kubectl-via-eksctl@main
