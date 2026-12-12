@@ -1,16 +1,16 @@
-variable "node_role_policy" {
-  type = any
+variable "eks-role-policy" {
+  type        = any
+  description = "Assume Role Policy-EKS"
 }
-
-variable "eks_role_policy" {
-  type = any
+variable "node-role-policy" {
+  type        = any
+  description = "Assume Role Policy-Node"
 }
-
-variable "name_prefix" {
-  type = string
+variable "name-prefix" {
+  type        = string
+  description = "Name for Resources"
 }
-
-
 variable "tags" {
-  type = map(string)
+  type        = map(string)
+  description = "Tags for Resources"
 }
