@@ -144,7 +144,7 @@ jobs:
       - name: Apply
         run: terraform apply -var-file="values.tfvars" -auto-approve
         working-directory: ./Terraform
-
+        
   deploy:
     name: K8s deployment
     needs: terraform
