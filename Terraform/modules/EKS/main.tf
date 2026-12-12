@@ -2,8 +2,8 @@ resource "aws_eks_cluster" "EKS-Terraform" {
   name = var.cluster_name
   bootstrap_self_managed_addons = false
   vpc_config {
-    endpoint_private_access = true
-    endpoint_public_access  = false
+    endpoint_private_access = false
+    endpoint_public_access  = true
     subnet_ids              = var.subnet_ids
     
   }
