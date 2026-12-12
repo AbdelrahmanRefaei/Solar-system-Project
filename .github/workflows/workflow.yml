@@ -115,9 +115,9 @@ jobs:
         uses: actions/checkout@v7.0.1
 
       - name: Setup Terraform
-        uses: hashicorp/setup-terraform@v4
+        uses: hashicorp/setup-terraform@v3
         with:
-          terraform_version: "1.14.6"
+          terraform_version: "1.9.8"
 
       - name: Configure AWS Credentials
         uses: aws-actions/configure-aws-credentials@v6.3.2
@@ -137,17 +137,20 @@ jobs:
         run: terraform init
         working-directory: ./Terraform
 
-      - name: Validation
-        run: terraform validate
-        working-directory: ./Terraform
-      
-      - name: Plan
-        run: terraform plan -var-file="values.tfvars"
-        working-directory: ./Terraform
+      - name: Terraform State List
+        run: terraform state list
 
-      - name: Apply
-        run: terraform apply -var-file="values.tfvars" -auto-approve
-        working-directory: ./Terraform
+      # - name: Validation
+      #   run: terraform validate
+      #   working-directory: ./Terraform
+      
+      # - name: Plan
+      #   run: terraform plan -var-file="values.tfvars"
+      #   working-directory: ./Terraform
+
+      # - name: Apply
+      #   run: terraform apply -var-file="values.tfvars" -auto-approve
+      #   working-directory: ./Terraform
       - name: Destroy
         run: terraform destroy -auto-approve
   # deploy:
