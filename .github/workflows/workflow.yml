@@ -102,5 +102,84 @@ jobs:
               context: .
               push: true
               tags: ${{ vars.DOCKERHUB_USERNAME }}/solar-system-project:${{ github.sha }}
+  terraform:
+    name: Terraform Deployment
+    needs: docker
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
 
-          
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: "1.14.6"
+
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v6.3.2
+        with:
+          aws-acess-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-region: ${{ vars.AWS_REGION }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_KEY }}
+      
+      - name: Create Terraform Variables File
+        env:
+          TF_VARS: ${{ secrets.TF_VARS }}
+        run: |
+          printf '%s' "$TF_VARS" > values.tfvars
+        working-directory: ./Terraform
+
+      - name: Intialize WD
+        run: terraform init
+        working-directory: ./Terraform
+
+      - name: Validation
+        run: terraform validate
+        working-directory: ./Terraform
+
+      - name: Plan
+        run: terraform plan -var-file="values.tfvars"
+        working-directory: ./Terraform
+
+      - name: Apply
+        run: terraform apply -var-file="values.tfvars" -auto-approve
+        working-directory: ./Terraform
+
+  deploy:
+    name: K8s deployment
+    needs: terraform
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v6.3.2
+        with:
+          aws-acess-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-region: ${{ vars.AWS_REGION }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_KEY }}
+
+      - name: update kubeconfig
+        run: |
+          aws eks --region ${{ vars.AWS_REGION }} update-kube-config --name ${{ vars.cluster_name }}
+      
+      - name: Trigger app deployment
+        uses: statsig-io/kubectl-via-eksctl@main
+        env:
+          aws_access_key_id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws_secret_access_key: ${{ secrets.AWS_SECRET_KEY }}
+          region: ${{ vars.AWS_REGION }}
+          cluster: ${{ vars.cluster_name }}
+        with:
+         args: rollout restart deployment/willanyoneeverreadthis
+      
+      - name: Deploy k8s manifests
+        run: |
+         kubectl apply -f deployment.yml
+         sleep 7
+         kubectl apply -f svc.yml
+        working-directory: ./K8S
+        
+      - name: Describe Link
+        run: kubectl describe svc microsvc-Svc
