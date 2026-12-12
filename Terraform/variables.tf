@@ -28,10 +28,6 @@ variable "node_pools" {
   type        = list(string)
 }
 
-variable "node-arn" {
-  type        = string
-  description = "Node ARN"
-}
 variable "region" {
   type        = string
   description = "Pass region to providers"
