@@ -187,9 +187,9 @@ jobs:
           kubectl apply -f deployment.yml
           kubectl apply -f svc.yml
 
-     - name: Wait for deployment
-       run: |
-         kubectl rollout status deployment/microservice --timeout=180s
+      - name: Wait for deployment
+        run: |
+          kubectl rollout status deployment/microservice --timeout=180s
 
-     - name: Describe Service
-       run: kubectl describe svc microsvc-Svc
+      - name: Describe Service
+        run: kubectl describe svc microsvc-Svc
