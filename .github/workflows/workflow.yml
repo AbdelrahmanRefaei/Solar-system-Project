@@ -104,7 +104,7 @@ jobs:
   #             tags: ${{ vars.DOCKERHUB_USERNAME }}/solar-system-project:${{ github.sha }}
   terraform:
     name: Terraform Deployment
-    needs: docker
+    # needs: docker
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
