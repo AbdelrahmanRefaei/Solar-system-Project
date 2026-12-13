@@ -16,6 +16,7 @@ module "EKS" {
   node_pools       = var.node_pools
   cluster_role_arn = module.iam.eks_role_arn
   node-arn         = module.iam.node_role_arn
+  github_actions_iam_user_arn= var.github_actions_iam_user_arn
   subnet_ids = concat(
     module.VPC.private_subnet_ids,
     module.VPC.public_subnet_ids

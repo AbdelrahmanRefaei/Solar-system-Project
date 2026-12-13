@@ -76,4 +76,8 @@ variable "ports" {
   type        = list(string)
   default     = ["443", "80", "3000"]
 }
+variable "github_actions_iam_user_arn" {
+  type        = string
+  description = "IAM user ARN used by GitHub Actions to access the EKS cluster"
+}
 

@@ -41,3 +41,7 @@ output "cluster_security_group_id" {
   description = "EKS cluster security group ID"
   value       = aws_eks_cluster.EKS-Terraform.vpc_config[0].cluster_security_group_id
 }
+variable "github_actions_iam_user_arn" {
+  type        = string
+  description = "IAM user ARN used by GitHub Actions to access the EKS cluster"
+}

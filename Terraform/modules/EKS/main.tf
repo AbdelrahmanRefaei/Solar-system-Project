@@ -29,3 +29,23 @@ resource "aws_eks_cluster" "EKS-Terraform" {
   }
   role_arn = var.cluster_role_arn
 }
+
+resource "aws_eks_access_entry" "github_actions" {
+  cluster_name  = var.cluster_name
+  principal_arn = var.github_actions_iam_user_arn
+  type          = "STANDARD"
+
+  depends_on = [aws_eks_cluster.EKS-Terraform] # replace with your cluster resource name if different
+}
+
+resource "aws_eks_access_policy_association" "github_actions_admin" {
+  cluster_name  = var.cluster_name
+  principal_arn = var.github_actions_iam_user_arn
+  policy_arn    = "arn:aws:eks::aws:cluster-access-policy/AmazonEKSClusterAdminPolicy"
+
+  access_scope {
+    type = "cluster"
+  }
+
+  depends_on = [aws_eks_access_entry.github_actions]
+}
