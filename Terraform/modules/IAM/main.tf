@@ -40,11 +40,7 @@ resource "aws_iam_role" "Node-eks-policy" {
       }
     ]
   })
-resource "aws_iam_role_policy" "Node-eks-policy-inline" {
-  name   = "Node-eks-policy-inline"
-  role   = aws_iam_role.Node-eks-policy.id
-  policy = jsonencode(var.node-role-policy)
-}
+
   tags = merge(
     var.tags,
     {
@@ -53,3 +49,8 @@ resource "aws_iam_role_policy" "Node-eks-policy-inline" {
   )
 }
 
+resource "aws_iam_role_policy" "Node-eks-policy-inline" {
+  name   = "Node-eks-policy-inline"
+  role   = aws_iam_role.Node-eks-policy.id
+  policy = jsonencode(var.node-role-policy)
+}
