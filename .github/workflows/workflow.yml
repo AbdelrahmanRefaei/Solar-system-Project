@@ -193,8 +193,6 @@ jobs:
         with:
           args: rollout restart deployment/microservice
 
-    
-
       - name: Describe Service
         run: kubectl describe svc microsvc-svc
 
@@ -211,7 +209,7 @@ jobs:
             curl -i --max-time 10 "http://${LB_HOST}/" || true
           fi
 
-    - name: Diagnose rollout timeout
+      - name: Diagnose rollout timeout
         run: |
           kubectl describe deployment microservice
           kubectl get pods -l app=microservice -o wide
