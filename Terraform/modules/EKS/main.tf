@@ -30,6 +30,7 @@ resource "aws_eks_cluster" "EKS-Terraform" {
   role_arn = var.cluster_role_arn
 }
 
+
 resource "aws_eks_access_entry" "github_actions" {
   cluster_name  = var.cluster_name
   principal_arn = var.github_actions_iam_user_arn
