@@ -190,7 +190,7 @@ jobs:
       - name: Describe Service
         run: kubectl describe svc microsvc-svc
 
-  - name: Debug Kubernetes Deployment
+      - name: Debug Kubernetes Deployment
         if: always()
         run: |
           echo "========== EKS NODES =========="
