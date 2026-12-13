@@ -179,6 +179,7 @@ jobs:
         with:
           args: rollout restart deployment/willanyoneeverreadthis
 
+          
       - name: Deploy Kubernetes manifests
         run: |
           kubectl apply -f deployment.yml
@@ -188,4 +189,5 @@ jobs:
 
       - name: Describe Service
         run: kubectl describe svc microsvc-Svc
+
 
