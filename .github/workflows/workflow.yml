@@ -178,8 +178,8 @@ jobs:
           region: ${{ vars.AWS_REGION }}
           cluster: ${{ secrets.cluster_name }}
         with:
-          args: rollout restart deployment/willanyoneeverreadthis
-
+          args: rollout restart deployment/microservice
+          
       - name: Deploy Kubernetes manifests
         run: |
           kubectl apply -f deployment.yml
