@@ -177,6 +177,12 @@ jobs:
           kubectl apply -f svc.yml
         working-directory: ./K8S
 
+      - name: Diagnose rollout timeout
+        run: |
+          kubectl describe deployment microservice
+          kubectl get pods -l app=microservice -o wide
+          kubectl describe pod -l app=microservice
+          kubectl logs -l app=microservice --tail=100 || true
       - name: Trigger app deployment
         uses: statsig-io/kubectl-via-eksctl@main
         env:
@@ -204,6 +210,13 @@ jobs:
           if [ -n "$LB_HOST" ]; then
             curl -i --max-time 10 "http://${LB_HOST}/" || true
           fi
+
+      - name: Diagnose rollout timeout
+        run: |
+          kubectl describe deployment microservice
+          kubectl get pods -l app=microservice -o wide
+          kubectl describe pod -l app=microservice
+          kubectl logs -l app=microservice --tail=100 || true
 
 
 
