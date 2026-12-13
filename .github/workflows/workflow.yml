@@ -175,7 +175,7 @@ jobs:
           sleep 7
           kubectl apply -f svc.yml
         working-directory: ./K8S
-        
+
       - name: Trigger app deployment
         uses: statsig-io/kubectl-via-eksctl@main
         env:
@@ -189,6 +189,6 @@ jobs:
     
 
       - name: Describe Service
-        run: kubectl describe svc microsvc-Svc
+        run: kubectl describe svc microsvc-svc
 
 
