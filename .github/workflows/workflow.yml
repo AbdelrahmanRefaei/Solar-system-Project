@@ -173,7 +173,7 @@ jobs:
         uses: statsig-io/kubectl-via-eksctl@main
         env:
           aws_access_key_id: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          aws_secret_access_key: ${{ secrets.AWS_ACCESS_KEY }}
+          aws_secret_access_key: ${{ secrets.AWS_SECRTE_KEY }}
           region: ${{ vars.AWS_REGION }}
           cluster: ${{ secrets.cluster_name }}
         with:
@@ -189,4 +189,3 @@ jobs:
       - name: Describe Service
         run: kubectl describe svc microsvc-Svc
 
-        
