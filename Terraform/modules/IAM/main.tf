@@ -1,5 +1,5 @@
 resource "aws_iam_role" "eks-cluster-role" {
-  name               = "eks-cluster-role"
+  name = "eks-cluster-role"
   assume_role_policy = jsonencode({
     Version = "2012-10-17"
     Statement = [
@@ -8,7 +8,10 @@ resource "aws_iam_role" "eks-cluster-role" {
         Principal = {
           Service = "eks.amazonaws.com"
         }
-        Action = "sts:AssumeRole"
+        Action = [
+          "sts:AssumeRole",
+          "sts:TagSession"
+        ]
       }
     ]
   })
@@ -18,16 +21,16 @@ resource "aws_iam_role" "eks-cluster-role" {
       Name = "${var.name-prefix}-eks-role"
     }
   )
-
 }
-resource "aws_iam_role_policy""eks-cluster-role-policy" {
+
+resource "aws_iam_role_policy" "eks-cluster-role-policy" {
   name   = "eks-cluster-role-policy"
   role   = aws_iam_role.eks-cluster-role.id
   policy = jsonencode(var.eks-role-policy)
 }
 
 resource "aws_iam_role" "Node-eks-policy" {
-  name               = "Node-eks-policy"
+  name = "Node-eks-policy"
   assume_role_policy = jsonencode({
     Version = "2012-10-17"
     Statement = [
