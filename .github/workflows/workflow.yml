@@ -133,6 +133,7 @@ jobs:
           printf '%s' "$TF_VARS" > values.tfvars
         working-directory: ./Terraform
 
+
       - name: Intialize WD
         run: terraform init
         working-directory: ./Terraform
@@ -179,7 +180,6 @@ jobs:
         with:
           args: rollout restart deployment/willanyoneeverreadthis
 
-          
       - name: Deploy Kubernetes manifests
         run: |
           kubectl apply -f deployment.yml
