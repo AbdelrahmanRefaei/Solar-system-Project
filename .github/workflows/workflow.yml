@@ -192,11 +192,18 @@ jobs:
       - name: Describe Service
         run: kubectl describe svc microsvc-svc
 
-      - name: Checks
+      - name: Verify app and service
         run: |
-          kubectl get svc microsvc-svc -o wide
-          kubectl get endpoints microsvc-svc
+          kubectl rollout status deployment/microservice --timeout=180s
+          kubectl get pods -l app=microservice -o wide
+          kubectl get endpointslices -l kubernetes.io/service-name=microsvc-svc
+          kubectl logs -l app=microservice --tail=50
+
+          LB_HOST=$(kubectl get svc microsvc-svc -o jsonpath='{.status.loadBalancer.ingress[0].hostname}')
+          echo "Load Balancer Hostname: ${LB_HOST:-pending}"
+          if [ -n "$LB_HOST" ]; then
+            curl -i --max-time 10 "http://${LB_HOST}/" || true
+          fi
 
 
 
-          
