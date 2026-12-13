@@ -177,12 +177,6 @@ jobs:
           kubectl apply -f svc.yml
         working-directory: ./K8S
 
-      - name: Diagnose rollout timeout
-        run: |
-          kubectl describe deployment microservice
-          kubectl get pods -l app=microservice -o wide
-          kubectl describe pod -l app=microservice
-          kubectl logs -l app=microservice --tail=100 || true
       - name: Trigger app deployment
         uses: statsig-io/kubectl-via-eksctl@main
         env:
@@ -196,18 +190,35 @@ jobs:
       - name: Describe Service
         run: kubectl describe svc microsvc-svc
 
-      - name: Verify app and service
+  - name: Debug Kubernetes Deployment
+        if: always()
+        run: |
+          echo "========== EKS NODES =========="
+          kubectl get nodes -o wide
+
+          echo "========== NODE GROUPS =========="
+          eksctl get nodegroup --cluster ${{ secrets.cluster_name }} --region ${{ vars.AWS_REGION }}
+
+          echo "========== PODS =========="
+          kubectl get pods -o wide -n default
+
+          echo "========== DEPLOYMENT =========="
+          kubectl describe deployment microservice
+
+          echo "========== POD EVENTS =========="
+          kubectl get events -n default --sort-by='.lastTimestamp'
+
+          echo "========== NODE DETAILS =========="
+          kubectl describe nodes
+
+          echo "========== PENDING POD DETAILS =========="
+          for pod in $(kubectl get pods -n default --field-selector=status.phase=Pending -o name); do
+            kubectl describe "$pod" -n default
+          done
+
+      - name: Check Deployment Rollout
         run: |
           kubectl rollout status deployment/microservice --timeout=180s
-          kubectl get pods -l app=microservice -o wide
-          kubectl get endpointslices -l kubernetes.io/service-name=microsvc-svc
-          kubectl logs -l app=microservice --tail=50
-
-          LB_HOST=$(kubectl get svc microsvc-svc -o jsonpath='{.status.loadBalancer.ingress[0].hostname}')
-          echo "Load Balancer Hostname: ${LB_HOST:-pending}"
-          if [ -n "$LB_HOST" ]; then
-            curl -i --max-time 10 "http://${LB_HOST}/" || true
-          fi
 
       - name: Diagnose rollout timeout
         run: |
