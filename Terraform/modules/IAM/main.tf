@@ -39,9 +39,10 @@ resource "aws_iam_role" "Node-eks-policy" {
         Principal = {
           Service = "ec2.amazonaws.com"
         }
-        Action = 
-        "sts:AssumeRole",
-        "sts:TagSession"
+        Action = [
+          "sts:AssumeRole",
+          "sts:TagSession"
+        ]
 
       }
     ]
