@@ -190,31 +190,36 @@ jobs:
       - name: Describe Service
         run: kubectl describe svc microsvc-svc
 
-      - name: Debug Kubernetes Deployment
+      - name: Diagnose EKS Auto Mode
         if: always()
+        shell: bash
         run: |
+          echo "========== CURRENT KUBERNETES CONTEXT =========="
+          kubectl config current-context || true
+
           echo "========== EKS NODES =========="
-          kubectl get nodes -o wide
+          kubectl get nodes -o wide || true
 
-          echo "========== NODE GROUPS =========="
-          eksctl get nodegroup --cluster ${{ secrets.cluster_name }} --region ${{ vars.AWS_REGION }}
+          echo "========== EKS NODEPOOLS =========="
+          kubectl get nodepools || true
 
-          echo "========== PODS =========="
-          kubectl get pods -o wide -n default
+          echo "========== EKS NODECLAIMS =========="
+          kubectl get nodeclaims || true
 
-          echo "========== DEPLOYMENT =========="
-          kubectl describe deployment microservice
+          echo "========== NODECLAIM DETAILS =========="
+          kubectl describe nodeclaims || true
 
-          echo "========== POD EVENTS =========="
-          kubectl get events -n default --sort-by='.lastTimestamp'
+          echo "========== ALL CLUSTER EVENTS =========="
+          kubectl get events -A --sort-by=.lastTimestamp || true
 
-          echo "========== NODE DETAILS =========="
-          kubectl describe nodes
+          echo "========== PENDING PODS =========="
+          kubectl get pods -A --field-selector=status.phase=Pending -o wide || true
 
-          echo "========== PENDING POD DETAILS =========="
-          for pod in $(kubectl get pods -n default --field-selector=status.phase=Pending -o name); do
-            kubectl describe "$pod" -n default
-          done
+          echo "========== DEPLOYMENT DETAILS =========="
+          kubectl describe deployment microservice || true
+
+          echo "========== POD DETAILS =========="
+          kubectl describe pods -l app=microservice || true
 
       - name: Check Deployment Rollout
         run: |
