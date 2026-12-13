@@ -192,4 +192,9 @@ jobs:
       - name: Describe Service
         run: kubectl describe svc microsvc-svc
 
+      - name: Checks
+        run: |
+          kubectl get svc microsvc-svc -o wide
+          kubectl get endpoints microsvc-svc
+
 
