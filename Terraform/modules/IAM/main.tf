@@ -40,7 +40,6 @@ resource "aws_iam_role" "Node-eks-policy" {
       }
     ]
   })
-
   tags = merge(
     var.tags,
     {
