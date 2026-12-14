@@ -92,6 +92,7 @@ resource "aws_route_table_association" "private-as" {
 resource "aws_eip" "nat_eip" {
   count  = var.nat_per_az ? length(var.availability_z) : 1
   domain = "vpc"
+
   tags = merge(
     local.common_tags,
     {
@@ -99,16 +100,22 @@ resource "aws_eip" "nat_eip" {
     }
   )
 }
+
 resource "aws_nat_gateway" "ngw" {
-  count         = var.nat_per_az ? length(var.availability_z) : 1
-  subnet_id     = aws_subnet.private[count.index].id
-  allocation_id = aws_eip.nat_eip[count.index].id
+  count          = var.nat_per_az ? length(var.availability_z) : 1
+
+  # IMPORTANT: NAT Gateway must be in a PUBLIC subnet
+  subnet_id      = aws_subnet.public[count.index].id
+
+  allocation_id  = aws_eip.nat_eip[count.index].id
+
   tags = merge(
     local.common_tags,
     {
       "Name" = "${var.name_prefix}-natgateway-${count.index + 1}"
     }
   )
+
   depends_on = [aws_internet_gateway.this]
 }
 
