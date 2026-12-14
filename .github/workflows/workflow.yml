@@ -137,103 +137,100 @@ jobs:
       - name: Intialize WD
         run: terraform init
         working-directory: ./Terraform
-      
-      - name: Destroy
-        run: terraform destroy -var-file="values.tfvars" -auto-approve
-        working-directory: ./Terraform
+ 
         
-  #     - name: Validation
-  #       run: terraform validate
-  #       working-directory: ./Terraform
+      - name: Validation
+        run: terraform validate
+        working-directory: ./Terraform
       
-  #     - name: Plan
-  #       run: terraform plan -var-file="values.tfvars"
-  #       working-directory: ./Terraform
+      - name: Plan
+        run: terraform plan -var-file="values.tfvars"
+        working-directory: ./Terraform
 
-  #     - name: Apply
-  #       run: terraform apply -var-file="values.tfvars" -auto-approve
-  #       working-directory: ./Terraform
+      - name: Apply
+        run: terraform apply -var-file="values.tfvars" -auto-approve
+        working-directory: ./Terraform
 
-  # deploy:
-  #   name: K8s deployment
-  #   needs: terraform
-  #   runs-on: ubuntu-latest
-  #   steps:
-  #     - name: Checkout
-  #       uses: actions/checkout@v7.0.1
+  deploy:
+    name: K8s deployment
+    needs: terraform
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
 
 
-  #     - name: Configure AWS Credentials
-  #       uses: aws-actions/configure-aws-credentials@v4
-  #       with:
-  #         aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
-  #         aws-secret-access-key: ${{ secrets.AWS_SECRET_KEY }}
-  #         aws-region: ${{ vars.AWS_REGION }}
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_KEY }}
+          aws-region: ${{ vars.AWS_REGION }}
 
-  #     - name: Update kubeconfig
-  #       run: |
-  #         aws eks --region ${{ vars.AWS_REGION }} update-kubeconfig --name ${{ secrets.cluster_name }}
-  #     - name: Deploy Kubernetes manifests
-  #       run: |
-  #         kubectl apply -f deployment.yml
-  #         sleep 7
-  #         kubectl apply -f svc.yml
-  #       working-directory: ./K8S
+      - name: Update kubeconfig
+        run: |
+          aws eks --region ${{ vars.AWS_REGION }} update-kubeconfig --name ${{ secrets.cluster_name }}
+      - name: Deploy Kubernetes manifests
+        run: |
+          kubectl apply -f deployment.yml
+          sleep 7
+          kubectl apply -f svc.yml
+        working-directory: ./K8S
 
-  #     - name: Trigger app deployment
-  #       uses: statsig-io/kubectl-via-eksctl@main
-  #       env:
-  #         aws_access_key_id: ${{ secrets.AWS_ACCESS_KEY_ID }}
-  #         aws_secret_access_key: ${{ secrets.AWS_SECRET_KEY }}
-  #         region: ${{ vars.AWS_REGION }}
-  #         cluster: ${{ secrets.cluster_name }}
-  #       with:
-  #         args: rollout restart deployment/microservice
+      - name: Trigger app deployment
+        uses: statsig-io/kubectl-via-eksctl@main
+        env:
+          aws_access_key_id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws_secret_access_key: ${{ secrets.AWS_SECRET_KEY }}
+          region: ${{ vars.AWS_REGION }}
+          cluster: ${{ secrets.cluster_name }}
+        with:
+          args: rollout restart deployment/microservice
 
-  #     - name: Describe Service
-  #       run: kubectl describe svc microsvc-svc
+      - name: Describe Service
+        run: kubectl describe svc microsvc-svc
 
-  #     - name: Diagnose EKS Auto Mode
-  #       if: always()
-  #       shell: bash
-  #       run: |
-  #         echo "========== CURRENT KUBERNETES CONTEXT =========="
-  #         kubectl config current-context || true
+      - name: Diagnose EKS Auto Mode
+        if: always()
+        shell: bash
+        run: |
+          echo "========== CURRENT KUBERNETES CONTEXT =========="
+          kubectl config current-context || true
 
-  #         echo "========== EKS NODES =========="
-  #         kubectl get nodes -o wide || true
+          echo "========== EKS NODES =========="
+          kubectl get nodes -o wide || true
 
-  #         echo "========== EKS NODEPOOLS =========="
-  #         kubectl get nodepools || true
+          echo "========== EKS NODEPOOLS =========="
+          kubectl get nodepools || true
 
-  #         echo "========== EKS NODECLAIMS =========="
-  #         kubectl get nodeclaims || true
+          echo "========== EKS NODECLAIMS =========="
+          kubectl get nodeclaims || true
 
-  #         echo "========== NODECLAIM DETAILS =========="
-  #         kubectl describe nodeclaims || true
+          echo "========== NODECLAIM DETAILS =========="
+          kubectl describe nodeclaims || true
 
-  #         echo "========== ALL CLUSTER EVENTS =========="
-  #         kubectl get events -A --sort-by=.lastTimestamp || true
+          echo "========== ALL CLUSTER EVENTS =========="
+          kubectl get events -A --sort-by=.lastTimestamp || true
 
-  #         echo "========== PENDING PODS =========="
-  #         kubectl get pods -A --field-selector=status.phase=Pending -o wide || true
+          echo "========== PENDING PODS =========="
+          kubectl get pods -A --field-selector=status.phase=Pending -o wide || true
 
-  #         echo "========== DEPLOYMENT DETAILS =========="
-  #         kubectl describe deployment microservice || true
+          echo "========== DEPLOYMENT DETAILS =========="
+          kubectl describe deployment microservice || true
 
-  #         echo "========== POD DETAILS =========="
-  #         kubectl describe pods -l app=microservice || true
+          echo "========== POD DETAILS =========="
+          kubectl describe pods -l app=microservice || true
 
-  #     - name: Check Deployment Rollout
-  #       run: |
-  #         kubectl rollout status deployment/microservice --timeout=180s
+      - name: Check Deployment Rollout
+        run: |
+          kubectl rollout status deployment/microservice --timeout=180s
 
-  #     - name: Diagnose rollout timeout
-  #       run: |
-  #         kubectl describe deployment microservice
-  #         kubectl get pods -l app=microservice -o wide
-  #         kubectl describe pod -l app=microservice
-  #         kubectl logs -l app=microservice --tail=100 || true
+      - name: Diagnose rollout timeout
+        run: |
+          kubectl describe deployment microservice
+          kubectl get pods -l app=microservice -o wide
+          kubectl describe pod -l app=microservice
+          kubectl logs -l app=microservice --tail=100 || true
 
 
 
