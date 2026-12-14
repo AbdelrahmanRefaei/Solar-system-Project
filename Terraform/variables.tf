@@ -73,3 +73,8 @@ variable "github_actions_iam_user_arn" {
   description = "IAM user ARN used by GitHub Actions to access the EKS cluster"
 }
 
+variable "public_access_cidrs" {
+  description = "CIDR blocks allowed to reach the public EKS API endpoint"
+  type        = list(string)
+  default     = ["0.0.0.0/0"]
+}
