@@ -80,8 +80,11 @@ resource "aws_route_table" "private_rt" {
 resource "aws_route" "priv-routes" {
   count                  = length(aws_subnet.private)
   route_table_id         = aws_route_table.private_rt[count.index].id
-  destination_cidr_block = var.cidr_rt
-  gateway_id             = aws_nat_gateway.ngw[count.index].id
+  destination_cidr_block = "0.0.0.0/0"
+
+  nat_gateway_id = aws_nat_gateway.ngw[
+    var.nat_per_az ? count.index : 0
+  ].id
 }
 resource "aws_route_table_association" "private-as" {
   count          = length(aws_route.priv-routes)
