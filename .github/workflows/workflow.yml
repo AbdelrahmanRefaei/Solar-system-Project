@@ -191,15 +191,15 @@ jobs:
           kubectl rollout status deployment/microservice --timeout=300s
 
       - name: Describe Service
+        if: always()
         run: kubectl describe svc microsvc-svc
 
-      - name: Diagnose rollout timeout
+      - name: Diagnose on Failure
         if: failure()
         run: |
           kubectl get nodes -o wide
           kubectl get nodeclaims
-          kubectl describe deployment microservice
-          kubectl get pods -l app=microservice -o wide
+          kubectl get events --sort-by=.lastTimestamp
           kubectl describe pods -l app=microservice
           kubectl logs -l app=microservice --tail=100 || true
 
