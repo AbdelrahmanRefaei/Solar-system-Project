@@ -49,3 +49,7 @@ variable "ports" {
   default     = ["443", "80", "3000"]
 }
 
+variable "cluster_name" {
+  description = "Cluster Name"
+  type        = string
+}
