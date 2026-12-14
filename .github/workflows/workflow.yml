@@ -101,14 +101,14 @@ jobs:
              docker logs solar-system
              docker rm -f solar-system
 
-         - name: Push docker image
-          uses: docker/build-push-action@v7
-          with:
-            context: .
-            push: true
-            tags: |
-              ${{ vars.DOCKERHUB_USERNAME }}/solar-system-project:${{ github.sha }}
-              ${{ vars.DOCKERHUB_USERNAME }}/solar-system-project:latest
+          - name: Push docker image
+            uses: docker/build-push-action@v7
+            with:
+              context: .
+              push: true
+              tags: |
+                ${{ vars.DOCKERHUB_USERNAME }}/solar-system-project:${{ github.sha }}
+                ${{ vars.DOCKERHUB_USERNAME }}/solar-system-project:latest
   terraform:
     name: Terraform Deployment
     needs: docker
