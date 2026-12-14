@@ -6,18 +6,19 @@ on:
     branches:
       - 'feature/*'
       - main
+
 env:
-     MONGO_URI: ${{ vars.MONGO_URI }}
-     MONGO_USERNAME: ${{ secrets.MONGO_USERNAME }}
-     MONGO_PASSWORD: ${{ secrets.MONGO_PASSWORD }}
+  MONGO_URI: ${{ vars.MONGO_URI }}
+  MONGO_USERNAME: ${{ secrets.MONGO_USERNAME }}
+  MONGO_PASSWORD: ${{ secrets.MONGO_PASSWORD }}
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
+
 jobs:
   unit-testing:
     name: Unit-testing
-
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -40,10 +41,10 @@ jobs:
         with:
           name: test-result
           path: test-result.xml
+
   Coverage-test:
     needs: unit-testing
     name: Coverage-test
-
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -66,49 +67,50 @@ jobs:
         with:
           name: coverage results
           path: coverage
+
   docker:
-        name: Continerization
-        needs: Coverage-test
-        runs-on: ubuntu-latest
-        steps:
-          - name: Checkout
-            uses: actions/checkout@v7.0.1
+    name: Continerization
+    needs: Coverage-test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
 
-          - name: Docker Login
-            uses: docker/login-action@v4.8.0  
-            with:
-              username: ${{ vars.DOCKERHUB_USERNAME }}
-              password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - name: Docker Login
+        uses: docker/login-action@v4.8.0
+        with:
+          username: ${{ vars.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
 
+      - name: Build and Push
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          load: true
+          tags: ${{ vars.DOCKERHUB_USERNAME }}/solar-system-project:${{ github.sha }}
 
-          - name: Build and Push
-            uses: docker/build-push-action@v7
-            with:
-              context: .
-              load: true
-              tags: ${{ vars.DOCKERHUB_USERNAME }}/solar-system-project:${{ github.sha }}
+      - name: test docker image
+        run: |
+          docker images
+          docker run --name solar-system -d \
+            -p 3000:3000 \
+            -e MONGO_URI="$MONGO_URI" \
+            -e MONGO_USERNAME="$MONGO_USERNAME" \
+            -e MONGO_PASSWORD="$MONGO_PASSWORD" \
+            ${{ vars.DOCKERHUB_USERNAME }}/solar-system-project:${{ github.sha }}
+          docker ps -f name=solar-system
+          docker logs solar-system
+          docker rm -f solar-system
 
-          - name: test docker image
-            run: |
-             docker images
-             docker run --name solar-system -d \
-             -p 3000:3000 \
-             -e MONGO_URI="$MONGO_URI" \
-             -e MONGO_USERNAME="$MONGO_USERNAME" \
-             -e MONGO_PASSWORD="$MONGO_PASSWORD" \
-             ${{ vars.DOCKERHUB_USERNAME }}/solar-system-project:${{ github.sha }}
-             docker ps -f name=solar-system
-             docker logs solar-system
-             docker rm -f solar-system
+      - name: Push docker image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: true
+          tags: |
+            ${{ vars.DOCKERHUB_USERNAME }}/solar-system-project:${{ github.sha }}
+            ${{ vars.DOCKERHUB_USERNAME }}/solar-system-project:latest
 
-          - name: Push docker image
-            uses: docker/build-push-action@v7
-            with:
-              context: .
-              push: true
-              tags: |
-                ${{ vars.DOCKERHUB_USERNAME }}/solar-system-project:${{ github.sha }}
-                ${{ vars.DOCKERHUB_USERNAME }}/solar-system-project:latest
   terraform:
     name: Terraform Deployment
     needs: docker
@@ -128,7 +130,7 @@ jobs:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-region: ${{ vars.AWS_REGION }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_KEY }}
-      
+
       - name: Create Terraform Variables File
         env:
           TF_VARS: ${{ secrets.TF_VARS }}
@@ -136,16 +138,14 @@ jobs:
           printf '%s' "$TF_VARS" > values.tfvars
         working-directory: ./Terraform
 
-
       - name: Intialize WD
         run: terraform init
         working-directory: ./Terraform
-   
-        
+
       - name: Validation
         run: terraform validate
         working-directory: ./Terraform
-      
+
       - name: Plan
         run: terraform plan -var-file="values.tfvars"
         working-directory: ./Terraform
@@ -153,6 +153,7 @@ jobs:
       - name: Apply
         run: terraform apply -var-file="values.tfvars" -auto-approve
         working-directory: ./Terraform
+
   deploy:
     name: K8s deployment
     needs: terraform
@@ -190,6 +191,11 @@ jobs:
         run: |
           kubectl rollout status deployment/microservice --timeout=300s
 
+      - name: Verify Pods and Service Endpoints
+        run: |
+          kubectl get pods -l app=microservice -o wide
+          kubectl get endpoints microsvc-svc
+
       - name: Describe Service
         if: always()
         run: kubectl describe svc microsvc-svc
@@ -202,5 +208,3 @@ jobs:
           kubectl get events --sort-by=.lastTimestamp
           kubectl describe pods -l app=microservice
           kubectl logs -l app=microservice --tail=100 || true
-
-
