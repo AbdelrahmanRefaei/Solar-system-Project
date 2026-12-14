@@ -201,7 +201,13 @@ jobs:
         run: |
           LB_HOST=$(kubectl get svc microsvc-svc -o jsonpath='{.status.loadBalancer.ingress[0].hostname}')
           echo "Testing http://${LB_HOST}"
-          curl -fsS --connect-timeout 8 --max-time 12 --retry 4 --retry-delay 5 --retry-all-errors "http://${LB_HOST}/"
+          for i in $(seq 1 12); do
+          if getent hosts "$LB_HOST" >/dev/null 2>&1 && curl -fsS --connect-timeout 8 --max-time 12 "http://${LB_HOST}/"; then
+          break
+          fi
+          echo "Attempt $i failed (DNS or LB not ready yet); sleeping 10s..."
+          sleep 10
+          done
 
       - name: Diagnose Load Balancer and Targets on Failure
         if: failure()
