@@ -30,6 +30,8 @@ resource "aws_subnet" "public" {
     local.common_tags,
     {
       "Name" = "${var.name_prefix}-publicsub-${count.index + 1}"
+      "kubernetes.io/role/elb"                    = "1"
+      "kubernetes.io/cluster/${var.cluster_name}" = "shared"   
     }
   )
 }
@@ -64,12 +66,17 @@ resource "aws_subnet" "private" {
     local.common_tags,
     {
       "Name" = "${var.name_prefix}-privatesub-${count.index + 1}"
+      "kubernetes.io/role/internal-elb"           = "1"
+      "kubernetes.io/cluster/${var.cluster_name}" = "shared"
+      # Add any custom tag your NodeClass subnetSelectorTerms filters on, e.g.:
+      # "eks-auto-nodes" = "true"
     }
   )
 }
 resource "aws_route_table" "private_rt" {
   count  = length(aws_subnet.private)
   vpc_id = aws_vpc.this.id
+  
   tags = merge(
     local.common_tags,
     {
@@ -85,6 +92,7 @@ resource "aws_route" "priv-routes" {
   nat_gateway_id = aws_nat_gateway.ngw[
     var.nat_per_az ? count.index : 0
   ].id
+  depends_on = [aws_nat_gateway.ngw]
 }
 resource "aws_route_table_association" "private-as" {
   count          = length(aws_route.priv-routes)
