@@ -213,9 +213,10 @@ jobs:
 
           LB_ARN=$(aws elbv2 describe-load-balancers --query "LoadBalancers[?DNSName=='${LB_HOST}'].LoadBalancerArn" --output text)
           echo "LB_ARN=${LB_ARN:-none}"
+
           if [ -n "$LB_ARN" ] && [ "$LB_ARN" != "None" ]; then
             aws elbv2 describe-load-balancers --load-balancer-arns "$LB_ARN" \
-              --query "LoadBalancers[0].{Scheme:Scheme,State:State.Code,VpcId:VpcId,Subnets:AvailabilityZones[*].SubnetId,SecurityGroups:SecurityGroups}" \
+              --query "LoadBalancers[0].{Scheme:Scheme,Type:Type,State:State.Code,VpcId:VpcId,Subnets:AvailabilityZones[*].SubnetId,SecurityGroups:SecurityGroups}" \
               --output table
 
             for TG_ARN in $(aws elbv2 describe-target-groups --load-balancer-arn "$LB_ARN" --query "TargetGroups[*].TargetGroupArn" --output text); do
