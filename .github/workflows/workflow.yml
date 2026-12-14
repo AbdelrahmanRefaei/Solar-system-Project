@@ -85,7 +85,7 @@ jobs:
             uses: docker/build-push-action@v7
             with:
               context: .
-              push: false
+              load: true
               tags: ${{ vars.DOCKERHUB_USERNAME }}/solar-system-project:${{ github.sha }}
 
           - name: test docker image
@@ -93,19 +93,22 @@ jobs:
              docker images
              docker run --name solar-system -d \
              -p 3000:3000 \
-             -e MONGO_URI=$MONGO_URI \
-             -e MONGO_USERNAME=$MONGO_USERNAME \
-             -e MONGO_PASSWORD=$MONGO_PASSWORD \
+             -e MONGO_URI="$MONGO_URI" \
+             -e MONGO_USERNAME="$MONGO_USERNAME" \
+             -e MONGO_PASSWORD="$MONGO_PASSWORD" \
              ${{ vars.DOCKERHUB_USERNAME }}/solar-system-project:${{ github.sha }}
-             export IP=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' solar-system)
-             echo $IP
+             docker ps -f name=solar-system
+             docker logs solar-system
+             docker rm -f solar-system
 
-          - name: Build and Push
-            uses: docker/build-push-action@v7
-            with:
-              context: .
-              push: true
-              tags: ${{ vars.DOCKERHUB_USERNAME }}/solar-system-project:${{ github.sha }}
+         - name: Push docker image
+          uses: docker/build-push-action@v7
+          with:
+            context: .
+            push: true
+            tags: |
+              ${{ vars.DOCKERHUB_USERNAME }}/solar-system-project:${{ github.sha }}
+              ${{ vars.DOCKERHUB_USERNAME }}/solar-system-project:latest
   terraform:
     name: Terraform Deployment
     needs: docker
@@ -150,7 +153,6 @@ jobs:
       - name: Apply
         run: terraform apply -var-file="values.tfvars" -auto-approve
         working-directory: ./Terraform
-
   deploy:
     name: K8s deployment
     needs: terraform
@@ -158,7 +160,6 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
-
 
       - name: Configure AWS Credentials
         uses: aws-actions/configure-aws-credentials@v4
@@ -170,67 +171,36 @@ jobs:
       - name: Update kubeconfig
         run: |
           aws eks --region ${{ vars.AWS_REGION }} update-kubeconfig --name ${{ secrets.cluster_name }}
-      - name: Deploy Kubernetes manifests
-        run: |
-          kubectl apply -f deployment.yml
-          sleep 7
-          kubectl apply -f svc.yml
-        working-directory: ./K8S
 
-      - name: Trigger app deployment
-        uses: statsig-io/kubectl-via-eksctl@main
-        env:
-          aws_access_key_id: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          aws_secret_access_key: ${{ secrets.AWS_SECRET_KEY }}
-          region: ${{ vars.AWS_REGION }}
-          cluster: ${{ secrets.cluster_name }}
-        with:
-          args: rollout restart deployment/microservice
+      - name: Deploy Kubernetes manifests
+        working-directory: ./K8S
+        run: |
+          kubectl create secret generic mongo-secret \
+            --from-literal=MONGO_URI="$MONGO_URI" \
+            --from-literal=MONGO_USERNAME="$MONGO_USERNAME" \
+            --from-literal=MONGO_PASSWORD="$MONGO_PASSWORD" \
+            --dry-run=client -o yaml | kubectl apply -f -
+
+          kubectl apply -f deployment.yml
+          kubectl set image deployment/microservice \
+            microservice=${{ vars.DOCKERHUB_USERNAME }}/solar-system-project:${{ github.sha }}
+          kubectl apply -f svc.yml
+
+      - name: Check Deployment Rollout
+        run: |
+          kubectl rollout status deployment/microservice --timeout=300s
 
       - name: Describe Service
         run: kubectl describe svc microsvc-svc
 
-      - name: Diagnose EKS Auto Mode
-        if: always()
-        shell: bash
-        run: |
-          echo "========== CURRENT KUBERNETES CONTEXT =========="
-          kubectl config current-context || true
-
-          echo "========== EKS NODES =========="
-          kubectl get nodes -o wide || true
-
-          echo "========== EKS NODEPOOLS =========="
-          kubectl get nodepools || true
-
-          echo "========== EKS NODECLAIMS =========="
-          kubectl get nodeclaims || true
-
-          echo "========== NODECLAIM DETAILS =========="
-          kubectl describe nodeclaims || true
-
-          echo "========== ALL CLUSTER EVENTS =========="
-          kubectl get events -A --sort-by=.lastTimestamp || true
-
-          echo "========== PENDING PODS =========="
-          kubectl get pods -A --field-selector=status.phase=Pending -o wide || true
-
-          echo "========== DEPLOYMENT DETAILS =========="
-          kubectl describe deployment microservice || true
-
-          echo "========== POD DETAILS =========="
-          kubectl describe pods -l app=microservice || true
-
-      - name: Check Deployment Rollout
-        run: |
-          kubectl rollout status deployment/microservice --timeout=180s
-
       - name: Diagnose rollout timeout
+        if: failure()
         run: |
+          kubectl get nodes -o wide
+          kubectl get nodeclaims
           kubectl describe deployment microservice
           kubectl get pods -l app=microservice -o wide
-          kubectl describe pod -l app=microservice
+          kubectl describe pods -l app=microservice
           kubectl logs -l app=microservice --tail=100 || true
-
 
 

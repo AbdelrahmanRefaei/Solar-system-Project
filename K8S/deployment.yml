@@ -17,3 +17,6 @@ spec:
           image: abdelrahmanrefaei/solar-system-project
           ports:
             - containerPort: 3000
+          envFrom:
+            - secretRef:
+                name: mongo-secret
