@@ -138,7 +138,7 @@ jobs:
           printf '%s' "$TF_VARS" > values.tfvars
         working-directory: ./Terraform
 
-      - name: Intialize WD
+      - name: Initialize WD
         run: terraform init
         working-directory: ./Terraform
 
@@ -151,12 +151,14 @@ jobs:
         working-directory: ./Terraform
 
       - name: Apply
+        if: github.ref == 'refs/heads/main'
         run: terraform apply -var-file="values.tfvars" -auto-approve
         working-directory: ./Terraform
 
   deploy:
     name: K8s deployment
     needs: terraform
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -182,19 +184,24 @@ jobs:
             --from-literal=MONGO_PASSWORD="$MONGO_PASSWORD" \
             --dry-run=client -o yaml | kubectl apply -f -
 
+          sed -i "s|${{ vars.DOCKERHUB_USERNAME }}/solar-system-project:.*|${{ vars.DOCKERHUB_USERNAME }}/solar-system-project:${{ github.sha }}|g" deployment.yml
           kubectl apply -f deployment.yml
-          kubectl set image deployment/microservice \
-            microservice=${{ vars.DOCKERHUB_USERNAME }}/solar-system-project:${{ github.sha }}
           kubectl apply -f svc.yml
 
       - name: Check Deployment Rollout
         run: |
           kubectl rollout status deployment/microservice --timeout=300s
 
-      - name: Verify Pods and Service Endpoints
+      - name: Verify Pods and EndpointSlices
         run: |
           kubectl get pods -l app=microservice -o wide
-          kubectl get endpoints microsvc-svc
+          kubectl get endpointslice -l kubernetes.io/service-name=microsvc-svc
+
+      - name: Smoke Test Load Balancer Endpoint
+        run: |
+          LB_HOST=$(kubectl get svc microsvc-svc -o jsonpath='{.status.loadBalancer.ingress[0].hostname}')
+          echo "Testing http://${LB_HOST}"
+          curl -f --retry 10 --retry-delay 10 --retry-all-errors "http://${LB_HOST}/"
 
       - name: Describe Service
         if: always()
