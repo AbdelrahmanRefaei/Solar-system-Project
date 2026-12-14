@@ -2,46 +2,42 @@ variable "cluster_role_arn" {
   description = "IAM role ARN for EKS cluster"
   type        = string
 }
+
 variable "cluster_name" {
   description = "Cluster Name"
   type        = string
 }
+
 variable "auth_mode" {
-  description = "authentication_mode"
+  description = "EKS authentication mode (API or API_AND_CONFIG_MAP)"
   type        = string
+  default     = "API"
 }
+
 variable "node_pools" {
-  description = "Node Pools"
+  description = "EKS Auto Mode node pools"
   type        = list(string)
+  default     = ["general-purpose", "system"]
 }
+
 variable "subnet_ids" {
+  description = "Subnet IDs for EKS cluster VPC config"
   type        = list(string)
-  description = "Subnets"
 }
-variable "node-arn" {
+
+variable "node_role_arn" {
+  description = "IAM role ARN for EKS Auto Mode nodes"
   type        = string
-  description = "Node ARN"
-}
-output "cluster_id" {
-  description = "EKS cluster ID"
-  value       = aws_eks_cluster.EKS-Terraform.id
 }
 
-output "cluster_endpoint" {
-  description = "EKS cluster endpoint"
-  value       = aws_eks_cluster.EKS-Terraform.endpoint
+variable "public_access_cidrs" {
+  description = "CIDR blocks allowed to reach the public EKS API endpoint"
+  type        = list(string)
+  default     = ["0.0.0.0/0"]
 }
 
-output "cluster_certificate_authority" {
-  description = "EKS cluster certificate authority"
-  value       = aws_eks_cluster.EKS-Terraform.certificate_authority[0].data
-}
-
-output "cluster_security_group_id" {
-  description = "EKS cluster security group ID"
-  value       = aws_eks_cluster.EKS-Terraform.vpc_config[0].cluster_security_group_id
-}
 variable "github_actions_iam_user_arn" {
+  description = "IAM user or role ARN used by GitHub Actions to access the EKS cluster"
   type        = string
-  description = "IAM user ARN used by GitHub Actions to access the EKS cluster"
 }
+

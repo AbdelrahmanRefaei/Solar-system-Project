@@ -8,17 +8,15 @@ module "iam" {
   )
 }
 module "EKS" {
-  source           = "./modules/EKS"
-  cluster_name     = var.cluster_name
-  auth_mode        = var.auth_mode
-  node_pools       = var.node_pools
-  cluster_role_arn = module.iam.eks_role_arn
-  node-arn         = module.iam.node_role_arn
-  github_actions_iam_user_arn= var.github_actions_iam_user_arn
-  subnet_ids = concat(
-    module.VPC.private_subnet_ids,
-    module.VPC.public_subnet_ids
-  )
+  source                       = "./modules/EKS"
+  cluster_name                 = var.cluster_name
+  auth_mode                    = var.auth_mode
+  node_pools                   = var.node_pools
+  cluster_role_arn             = module.iam.eks_role_arn
+  node_role_arn                = module.iam.node_role_arn
+  github_actions_iam_user_arn = var.github_actions_iam_user_arn
+  subnet_ids                   = module.VPC.private_subnet_ids
+  public_access_cidrs          = var.public_access_cidrs
 }
 module "VPC" {
   source           = "./modules/VPC"
