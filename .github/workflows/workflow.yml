@@ -140,67 +140,69 @@ jobs:
       - name: Intialize WD
         run: terraform init
         working-directory: ./Terraform
- 
+      - name: Destroy
+        rub: terraform destroy -var-file="values.tfvars" -auto-approve
+        working-directory: ./Terraform
         
-      - name: Validation
-        run: terraform validate
-        working-directory: ./Terraform
+  #     - name: Validation
+  #       run: terraform validate
+  #       working-directory: ./Terraform
       
-      - name: Plan
-        run: terraform plan -var-file="values.tfvars"
-        working-directory: ./Terraform
+  #     - name: Plan
+  #       run: terraform plan -var-file="values.tfvars"
+  #       working-directory: ./Terraform
 
-      - name: Apply
-        run: terraform apply -var-file="values.tfvars" -auto-approve
-        working-directory: ./Terraform
-  deploy:
-    name: K8s deployment
-    needs: terraform
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7.0.1
+  #     - name: Apply
+  #       run: terraform apply -var-file="values.tfvars" -auto-approve
+  #       working-directory: ./Terraform
+  # deploy:
+  #   name: K8s deployment
+  #   needs: terraform
+  #   runs-on: ubuntu-latest
+  #   steps:
+  #     - name: Checkout
+  #       uses: actions/checkout@v7.0.1
 
-      - name: Configure AWS Credentials
-        uses: aws-actions/configure-aws-credentials@v4
-        with:
-          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          aws-secret-access-key: ${{ secrets.AWS_SECRET_KEY }}
-          aws-region: ${{ vars.AWS_REGION }}
+  #     - name: Configure AWS Credentials
+  #       uses: aws-actions/configure-aws-credentials@v4
+  #       with:
+  #         aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+  #         aws-secret-access-key: ${{ secrets.AWS_SECRET_KEY }}
+  #         aws-region: ${{ vars.AWS_REGION }}
 
-      - name: Update kubeconfig
-        run: |
-          aws eks --region ${{ vars.AWS_REGION }} update-kubeconfig --name ${{ secrets.cluster_name }}
+  #     - name: Update kubeconfig
+  #       run: |
+  #         aws eks --region ${{ vars.AWS_REGION }} update-kubeconfig --name ${{ secrets.cluster_name }}
 
-      - name: Deploy Kubernetes manifests
-        working-directory: ./K8S
-        run: |
-          kubectl create secret generic mongo-secret \
-            --from-literal=MONGO_URI="$MONGO_URI" \
-            --from-literal=MONGO_USERNAME="$MONGO_USERNAME" \
-            --from-literal=MONGO_PASSWORD="$MONGO_PASSWORD" \
-            --dry-run=client -o yaml | kubectl apply -f -
+  #     - name: Deploy Kubernetes manifests
+  #       working-directory: ./K8S
+  #       run: |
+  #         kubectl create secret generic mongo-secret \
+  #           --from-literal=MONGO_URI="$MONGO_URI" \
+  #           --from-literal=MONGO_USERNAME="$MONGO_USERNAME" \
+  #           --from-literal=MONGO_PASSWORD="$MONGO_PASSWORD" \
+  #           --dry-run=client -o yaml | kubectl apply -f -
 
-          kubectl apply -f deployment.yml
-          kubectl set image deployment/microservice \
-            microservice=${{ vars.DOCKERHUB_USERNAME }}/solar-system-project:${{ github.sha }}
-          kubectl apply -f svc.yml
+  #         kubectl apply -f deployment.yml
+  #         kubectl set image deployment/microservice \
+  #           microservice=${{ vars.DOCKERHUB_USERNAME }}/solar-system-project:${{ github.sha }}
+  #         kubectl apply -f svc.yml
 
-      - name: Check Deployment Rollout
-        run: |
-          kubectl rollout status deployment/microservice --timeout=300s
+  #     - name: Check Deployment Rollout
+  #       run: |
+  #         kubectl rollout status deployment/microservice --timeout=300s
 
-      - name: Describe Service
-        if: always()
-        run: kubectl describe svc microsvc-svc
+  #     - name: Describe Service
+  #       if: always()
+  #       run: kubectl describe svc microsvc-svc
 
-      - name: Diagnose on Failure
-        if: failure()
-        run: |
-          kubectl get nodes -o wide
-          kubectl get nodeclaims
-          kubectl get events --sort-by=.lastTimestamp
-          kubectl describe pods -l app=microservice
-          kubectl logs -l app=microservice --tail=100 || true
+  #     - name: Diagnose on Failure
+  #       if: failure()
+  #       run: |
+  #         kubectl get nodes -o wide
+  #         kubectl get nodeclaims
+  #         kubectl get events --sort-by=.lastTimestamp
+  #         kubectl describe pods -l app=microservice
+  #         kubectl logs -l app=microservice --tail=100 || true
 
 
