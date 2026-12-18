@@ -6,6 +6,7 @@ on:
     branches:
       - 'feature/*'
       - main
+      
 env:
   MONGO_PASSWORD= ${{ secrets.MONGO_PASSWORD }}
   MONGO_USERNAME= ${{ secrets.MONGO_USERNAME }}
