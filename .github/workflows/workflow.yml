@@ -80,7 +80,7 @@ jobs:
           with:
             context: .
             load: true
-            tags: ${{ vars.DOCKERHUB_USERNAME }}/solar-system-project:${{ githun.sha }}
+            tags: ${{ vars.DOCKERHUB_USERNAME }}/solar-system-project:${{ github.sha }}
 
         - name: Docker test
           run: |
