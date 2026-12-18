@@ -6,7 +6,10 @@ on:
     branches:
       - 'feature/*'
       - main
-
+env:
+  MONGO_PASSWORD= ${{ secrets.MONGO_PASSWORD }}
+  MONGO_USERNAME= ${{ secrets.MONGO_USERNAME }}
+  MONGO_URI= ${{ vars.MONGO_URI }}
 jobs:
   Unit-testing:
     name: Unit-testing
@@ -57,3 +60,46 @@ jobs:
         with:
           name: coverage results
           path: coverage
+  docker:
+    - name: Docker job
+      needs: Coverage-test
+      runs-on: ubuntu-latest
+      steps:
+        - name: Checkout
+          uses: actions/checkout@v7.0.1
+
+        - name: Docker Login
+          uses: docker/login-action@v4.8.0
+          with:
+            username: ${{ vars.DOCKERHUB_USERNAME }}
+            password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+
+        - name: Build and push Docker images
+          uses: docker/build-push-action@v7.4.0
+          with:
+            context: .
+            load: true
+            tags: ${{ vars.DOCKERHUB_USERNAME }}/solar-system-project:${{ githun.sha }}
+
+        - name: Docker test
+          run: |
+           docker images
+           docker run --name solar-system -d \
+           -p 3000:3000 \
+           -e MONGO_URI="$MONGO_URI" \
+           -e MONGO_PASSWORD= "$MONGO_PASSWORD" \
+           -e MONGO_USERNAME= "$MONGO_USERNAME" \
+           ${{ vars.DOCKERHUB_USERNAME }}/solar-system-project:${{ github.sha }}
+           docker ps -f name=solar-system
+           docker logs solar-system
+           docker rm -f solar-system
+
+        - name: Build and push Docker images
+          uses: docker/build-push-action@v7.4.0
+          with:
+            context: .
+            push: true
+            tags: | 
+              ${{ vars.DOCKERHUB_USERNAME }}/solar-system-project:${{ githun.sha }}
+              ${{ vars.DOCKERHUB_USERNAME }}/solar-system-project:latest
