@@ -101,5 +101,5 @@ jobs:
             context: .
             push: true
             tags: | 
-              ${{ vars.DOCKERHUB_USERNAME }}/solar-system-project:${{ githun.sha }}
+              ${{ vars.DOCKERHUB_USERNAME }}/solar-system-project:${{ github.sha }}
               ${{ vars.DOCKERHUB_USERNAME }}/solar-system-project:latest
