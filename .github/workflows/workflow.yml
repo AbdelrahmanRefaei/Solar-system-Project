@@ -61,7 +61,7 @@ jobs:
           name: coverage results
           path: coverage
   docker:
-    - name: Docker job
+      name: Docker job
       needs: Coverage-test
       runs-on: ubuntu-latest
       steps:
