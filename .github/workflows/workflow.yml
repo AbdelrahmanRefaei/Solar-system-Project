@@ -55,5 +55,5 @@ jobs:
       - name: Download a Build Artifact
         uses: actions/upload-artifact@v7 
         with:
-          name: coverage result
+          name: coverage results
           path: coverage
