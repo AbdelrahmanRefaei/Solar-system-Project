@@ -52,6 +52,7 @@ jobs:
         run: npm run coverage
 
       - name: Download a Build Artifact
+        if: failure()
         uses: actions/upload-artifact@v7 
         with:
           name: coverage result
